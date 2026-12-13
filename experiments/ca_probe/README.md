@@ -379,3 +379,20 @@ Diagonal statistic D = +0.228, permutation p = 0.0001, and each edge's top class
 **Status of the mechanism:** proposed after run 5 failed, then tested in run 5b with the prediction fixed in advance, and passed. **One pre-registered test passed; not yet replicated** (one seed per batch, a 48×48 grid).
 
 **Reading (interpretation, kept separate):** energy, in these toy worlds, isn't a property of the world alone. What a world can hold is set by the overlap between the quantity it conserves and the quantity its environment exchanges with it, plus a path between them. That's the relational view: energy as a relation between a system and what it's coupled to.
+
+---
+
+## Hypothesis ledger (drift check, 2026-12-13)
+
+**Original question, fixed:** *does energy emerge from information?* Each result is graded against this question, not against later restatements. Full evaluation on #17.
+
+| Claim | Status |
+|---|---|
+| No conservation, no lasting structure | supported; known physics |
+| Building needs an interaction energy and export to a matched sink; what's built locks in after closure | supported; known physics |
+| Energy emerges within a fixed-rule world | not observed; nearly excluded in principle |
+| Selection for stability picks out energy | **open** (arm 2a confounded and withdrawn; arm 2b-B uninformative, since nothing built; arm 2b-A underpowered) |
+| Held = overlap of conserved and exchanged quantity (run 5b) | supported, but near-definitional |
+| "Energy is relational" | interpretation, not a hypothesis |
+
+**Rule from here:** before any run, write down the result that would count against the hypothesis. A claim with no such result is labelled an interpretation and isn't run as a test.
