@@ -206,3 +206,19 @@ The conserved interaction energy plays the role of a temperature: order survives
 | … then closure, below the critical energy | structure **locks in**, free of upkeep | 3 |
 
 **Working hypothesis, refined (an extension, for the author):** conservation keeps; interaction builds, provided energy is exported; and what's built locks in once the system is closed below its critical energy.
+
+---
+
+## Run 4, step 0: calibrating the scale test (`calib.py`)
+
+Run 4 asks whether energy can **emerge**, rather than being built in (design and reasoning on #17). Every arm relies on one detector. A conserved density can relax only by travelling, so its Fourier mode at wavenumber k relaxes in a time τ ∝ k^(−z) with **z ≈ 2**. A non-conserved one relaxes at a fixed rate (**z ≈ 0**). The pass criterion was fixed in the code before running: median z ≥ 1.5 for count-conserving rules and ≤ 0.5 for uniform random ones, at both grid sizes.
+
+| Class (4 rules each) | Median z, density (L = 64 / 128) | τ at k = 1, L = 128 (steps) | Median z, activity |
+|---|---|---|---|
+| count-conserving | 1.84 / 1.73 | 289–584 | 0.43 / 0.39 |
+| near-count (one swap) | 0.61 / 0.46 | 4–21, flattening at small k | 0 |
+| uniform random | 0 / 0 | 2 (the sampling floor) | 0 |
+
+**Calibration passed.** The detector labels conserved, quasi-conserved and non-conserved densities correctly without being told which is which. The near-count rules show the expected crossover: slow at short scales, then flat, with a lifetime of about 15–20 steps.
+
+**The Wolfram reading, a first look.** Wolfram's project identifies energy with the flux of update events (causal edges) through a surface of simultaneity. On these grids, *activity* (cells that change) is transported like a conserved quantity in only **1 of the 4** count-conserving rules (z = 1.34 / 1.49), and in none of the others. So activity is not, in general, a conserved quantity in block automata; it travels like one only where it tracks the conserved density. That's consistent with Wolfram's framework *requiring* causal invariance, which these automata lack, so it tests the activity reading only, not his framework.
