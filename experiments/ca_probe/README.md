@@ -350,3 +350,32 @@ Diagonal statistic D = +0.113, permutation p = 0.0001, but the top classes are C
 **Mechanism proposed post hoc:** a world holds what its environment removes only if it **conserves** that quantity **and can carry it** to where the environment is.
 
 **Follow-up (run 5b), prediction fixed before running:** with a *frame* edge (columns 0–3 and rows 0–3), every quantity can reach the sink, so each edge's top class should be its own, with p < 0.01. Rotating the edge instead would add nothing, since by symmetry it only swaps E2 and E3.
+
+## Run 5b: frame edge, the pre-registered follow-up (`run5b.py`)
+
+**Setup:** the same classes and score as run 5, with these changes:
+- a **frame** edge (columns 0–3 and rows 0–3), so every quantity can reach the sink;
+- the score measured in the interior block (rows and columns 16–47);
+- classes assigned by **numeric** conservation;
+- fixed seeds.
+
+The prediction was committed before the run (7ef6d33).
+
+**Control:** conservation as claimed for every sampled rule (0 mismatches).
+
+| Edge \ class | C1 (E1) | C2 (E2) | C3 (E3) | C0 (none) |
+|---|---|---|---|---|
+| E1 | **+0.250** | +0.196 | +0.209 | +0.005 |
+| E2 | +0.143 | **+0.394** | +0.006 | +0.013 |
+| E3 | +0.142 | +0.011 | **+0.394** | −0.010 |
+
+Diagonal statistic D = +0.228, permutation p = 0.0001, and each edge's top class is its own. **The pre-set test PASSED.**
+
+**What this shows:**
+1. **A world holds what its environment removes only if it conserves that quantity.** Under every edge, the class conserving the edge's quantity holds the most, and the class conserving nothing holds about 0.
+2. **It must also be able to carry that quantity to the sink.** Run 5 failed exactly where transport was impossible (E3 is conserved column by column). Give it a path, with the frame, and E3/C3 matches E2/C2 (0.394 each, as symmetry requires).
+3. **Partial overlap gives partial holding.** E1 is the average of E2 and E3. Under the E1 edge, rules conserving only E2 or only E3 hold 0.196 and 0.209, close to half of their matched value of 0.394. Rules conserving E1 hold about 0.14 under the E2 or E3 edges. Rules conserving a quantity *orthogonal* to the edge's (C2 under E3, C3 under E2) hold about 0. *This quantitative pattern, held amount ≈ the overlap between what the world conserves and what the environment removes, was noticed after the run, not predicted.*
+
+**Status of the mechanism:** proposed after run 5 failed, then tested in run 5b with the prediction fixed in advance, and passed. **One pre-registered test passed; not yet replicated** (one seed per batch, a 48×48 grid).
+
+**Reading (interpretation, kept separate):** energy, in these toy worlds, isn't a property of the world alone. What a world can hold is set by the overlap between the quantity it conserves and the quantity its environment exchanges with it, plus a path between them. That's the relational view: energy as a relation between a system and what it's coupled to.
