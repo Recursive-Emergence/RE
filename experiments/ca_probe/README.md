@@ -110,3 +110,40 @@ The column **status** says whether a translation is clean, whether it needs some
 - Theorem 1 holds only for open systems.
 - Definition 11 must choose between distinguishability and persisting distinctions.
 - A1's energy input becomes a conserved quantity of the dynamics.
+
+---
+
+## Run 2: closed versus driven (`driven.py`)
+
+**Design:**
+- 13 reversible count-conserving rules: the billiard ball model plus 12 random ones. Near-frozen rules are excluded (at most 6 of 16 block states fixed). Each rule ran from 3 random starts on a 128×128 torus.
+- **Driven:** a source strip is refilled at density 0.5 every step, and a sink strip on the far side is emptied. The bulk stays reversible and conserving; the strips are the open system's exchange with its environment.
+- **Closed control:** the same rule and start, with no strips.
+- Measured over the last 1,000 of 3,000 steps, then 1,000 steps after the drive is cut.
+
+| Rule | Current (upkeep, ones/step) | Driven gradient | Driven excess | Gradient left 1,000 steps after cut |
+|---|---|---|---|---|
+| cons7 | 0.09 | 0.36 | 0.98 | 0.72 |
+| cons5 | 0.34 | 0.29 | 0.99 | 0.41 |
+| cons2 | 0.48 | 0.35 | 0.99 | 0.41 |
+| cons8 | 0.68 | 0.32 | 0.99 | 0.29 |
+| BBM | 2.92 | 0.28 | **1.10** | 0.08 |
+| cons10 | 3.68 | 0.37 | 0.97 | 0.01 |
+| cons12 | 13.3 | 0.32 | 0.92 | −0.07 |
+| cons6 | 17.3 | 0.41 | 0.79 | −0.03 |
+| cons3 | 18.5 | 0.22 | 0.84 | −0.03 |
+| cons1, cons4, cons9, cons11 | 18–51 | ≤ 0.08 | 0.56–0.79 | (gradient too small to measure) |
+
+**Closed controls, every rule:** gradient about 0 (−0.003 to 0.006), excess 0.99–1.01.
+
+**What this shows:**
+1. **Closed grids sit in local equilibrium.** Small windows have the binomial statistics set by the conserved density alone (excess about 1). The conserved quantity is what fixes the local statistics, which is part of the energy *role* the working hypothesis asks about.
+2. **The drive creates one structure: a steady density gradient.** It exists only while the conserved quantity flows. That's a minimal dissipative structure. In the slow rules, small windows stay in local equilibrium *inside* the gradient (excess about 1), so a local "temperature" is defined everywhere along it.
+3. **No clumping beyond the gradient** in the random rules: excess is at most 1, and the fast rules fall below 1, so the flow makes them *more* regular. The one exception is the billiard ball model, at 10% excess with the highest deviation persistence (0.20). That's a small signal, worth a follow-up, and possibly an artefact of its particles streaming in straight lines.
+4. **No ratchet.** Cut the drive and the gradient decays. How much remains depends on how slowly the rule moves the conserved quantity, and it's strongly anti-correlated with the upkeep current: Spearman ρ = −0.92 over the 9 rules with a measurable gradient. Structures that are cheap to maintain survive longest when the supply stops. That agrees with Definition 2's C in the denominator, but it's Fick's law, so it isn't independent evidence for RE.
+
+**Against RE's text:**
+- **A5 and Theorem 1:** no structure locked in. Persistence after the drive stopped was pure relaxation. #17's idea 5, that structure needs upkeep, holds; A5's "persists until catastrophically disrupted" doesn't, in these grids. The run 1 conflict is now confirmed from the driven side as well.
+- **A4 and reuse:** still nothing copies. Count-conserving rules are ideal gases. With no attraction between ones, nothing can clump.
+
+**New idea from this run, an extension for the author to weigh:** a conserved *count* is enough to **keep** structure (run 1), but not to **build** it. Building, for instance phase separation into domains, needs a conserved quantity that depends on the *arrangement* of the bits, an interaction energy. The Q2R reversible automaton conserves an Ising energy of that kind and forms domains with no noise at all (Vichniac 1984; Pomeau 1984). So the working hypothesis may need two parts: *conservation keeps; interaction builds.*
