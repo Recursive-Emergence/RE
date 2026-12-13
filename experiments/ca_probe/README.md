@@ -222,3 +222,57 @@ Run 4 asks whether energy can **emerge**, rather than being built in (design and
 **Calibration passed.** The detector labels conserved, quasi-conserved and non-conserved densities correctly without being told which is which. The near-count rules show the expected crossover: slow at short scales, then flat, with a lifetime of about 15–20 steps.
 
 **The Wolfram reading, a first look.** Wolfram's project identifies energy with the flux of update events (causal edges) through a surface of simultaneity. On these grids, *activity* (cells that change) is transported like a conserved quantity in only **1 of the 4** count-conserving rules (z = 1.34 / 1.49), and in none of the others. So activity is not, in general, a conserved quantity in block automata; it travels like one only where it tracks the conserved density. That's consistent with Wolfram's framework *requiring* causal invariance, which these automata lack, so it tests the activity reading only, not his framework.
+
+---
+
+## Run 4, arm 1: rules that conserve nothing exactly (`arm1.py`)
+
+**Part A, the screen.** 600 random reversible block rules with no exact linear conserved quantity. **None** had a large-scale density mode that took longer than 8 steps to relax, so none showed conservation appearing at a coarse scale. *Caveat:* the screen measured density only, so a slow mode in some other field could have been missed.
+
+**Part B, Q2R broken at rate ε** (extra energy-changing flips of spins with one or three up neighbours):
+
+| ε | Relaxation time of the energy's k = 1 mode, 64×64 (steps) |
+|---|---|
+| 10⁻¹ | 5 |
+| 10⁻² | 38 |
+| 10⁻³ | 198 |
+| 10⁻⁴ | 232 |
+| 0 (exact) | 240, the grid-size limit |
+
+The lifetime grows roughly as 1/ε until the grid size caps it. That was the expectation stated before the run. The exponentially long lifetimes of driven (prethermal) systems don't appear, as expected for a rule with no fast drive.
+
+## Run 4, arm 2a: the complete 32-rule checkerboard family, selected blind (`arm2_sym.py`)
+
+The family has one rule per set F of neighbour counts that trigger a flip; all are reversible. The rules were ranked by score first, and classified afterwards by separate code.
+
+**Build and hold** (cold edge for 30,000 steps, then closed for 10,000; order = mean |m| of 8×8 windows):
+- **Q2R (F = {2}) ranks 1st of 31 active rules**, with held order **0.757**.
+- The next best is 0.123, and every other rule sits at about 0.1, the chance level.
+- **Classification:** Q2R conserves the Ising energy exactly. The scale test, without being told, gives z = **2.18** for the energy field and 0 for spin and activity, so it identifies the energy as what's conserved and transported. None of the other top-ranked rules conserves anything (z = 0 on all fields).
+- *Statistics:* with 31 rules, a rank-1 result has chance probability 1/31 ≈ 0.03, so the rank test alone can't reach the pre-set p < 0.01, however large the margin. The 2¹⁶ family (arm 2b) is needed for that.
+
+**Keep** (memory of an ordered start after 2,000 steps, among rules active at ≥ 1% flips per step):
+- Q2R ranks **12th of 31**. Its starts sat above the critical energy, so its order decays, as run 3 showed.
+- **Top 5:** F = {0,1,2,3,4} (keep 1.00), {0} (0.85), {4} (0.85), {3} (0.61), {1} (0.58). **None conserves anything except the first**, and the scale test gives z = 0 on every field.
+- **Post-hoc check** (`arm2_activity_check.py`; labelled post-hoc because the activity measure was found to be gameable):
+  - F = {0,1,2,3,4} flips every spin each step and differs by **0** over two steps. It's pure blinking, and its Ising energy is "conserved" only trivially. An artefact.
+  - F = {0}, {4}, {3}, {1} really do change: **12–20%** of cells differ over 2 and 8 steps. They keep the coarse pattern **without conserving anything**: confined, kinetically trapped dynamics. They build nothing (held about 0.1).
+
+## What run 4 shows, claim by claim (#17's reasoning)
+
+- **(a) A hidden exact conserved quantity:** none found outside the designed cases.
+- **(b) Energy emerging within a world:** **not observed.** No rule gained conservation at large scale (0 of 600). Approximate conservation lives about 1/ε, with no exponentially long effective energy.
+- **(c) Selection of the stable picks out energy:** **depends on what "stable" means.**
+  - Select for **building and holding** structure from noise, and selection lands, alone and by a wide margin, on the one rule with a conserved, arrangement-dependent energy.
+  - Select only for **keeping** a given pattern, and it lands on **kinetic traps**, which persist without conserving anything and build nothing.
+  - This matches #17 idea 2's table: kinetic traps keep; conservation builds.
+- **Wolfram's activity reading:** activity was not a slow mode in any rule of this family, Q2R included.
+
+**The working hypothesis, sharpened (an extension):** a conserved quantity isn't the only way to persist; confinement also works. But in these grids it's the only way found to *build* structure from noise and then hold it. Energy is singled out by building, not by keeping.
+
+**Limits:**
+- Single seeds.
+- A 64×64 grid.
+- Keep was measured at 2,000 steps; trapped rules may decay later.
+- The 32-rule family is too small for the pre-set significance level.
+- The screen in arm 1 looked at density only.
