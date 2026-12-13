@@ -276,3 +276,43 @@ The family has one rule per set F of neighbour counts that trigger a flip; all a
 - Keep was measured at 2,000 steps; trapped rules may decay later.
 - The 32-rule family is too small for the pre-set significance level.
 - The screen in arm 1 looked at density only.
+
+---
+
+## Run 4, arm 2b: the full 2¹⁶ family, two baths (`arm2b.py`)
+
+**Confound found in arm 2a.** Arm 2a's cold edge was a Glauber bath defined by the Ising energy, so it removes exactly the quantity Q2R conserves. Q2R winning there was partly built in.
+
+**The fix:** two baths.
+- **A:** the Ising bath, kept for comparison.
+- **B:** an **erasure edge**, which sets edge cells to 0 every half-step. It knows no energy; it's a pure entropy sink.
+
+**Also amended before the run:** activity is measured over two steps.
+
+**Protocol:** 48×48 grid; build-and-hold is 8,000 steps with the bath on, then 2,000 closed; order = mean |m| of 8×8 windows away from the edge. There are 64 Ising-conserving rules among the 65,536.
+
+| | Bath A (Ising) | Bath B (erasure) |
+|---|---|---|
+| Q2R | **0.656** | 0.111 |
+| 30 random rules (median / max) | 0.102 / 0.123 | 0.095 / 0.124 |
+| all 64 conserving rules (median / max / count above 0.3) | 0.118 / 0.703 / 6 | 0.097 / 0.121 / 0 |
+| 200 random rules (median / 95th pct / max) | 0.098 / 0.128 / 0.274 | 0.099 / 0.124 / 0.142 |
+| blind evolution, best fitness (3 runs) | 0.575, 0.147, 0.143 | 0.133, 0.142, 0.133 |
+| blind evolution, final d (0 = conserves the energy) | 4, 5, 6 | 8, 5, 4 |
+
+- **Null evolution** (random fitness, 2,000 runs): P(final d = 0) = 0.0015, median d = 5.
+- **Classification of the evolved winners:** none conserves the Ising energy. The scale test finds no conserved field in any of them; the bath-A winner shows frozen small-scale structure (a negative z on spin).
+
+**What this shows:**
+1. **Under an energy-agnostic sink, conserving the energy gives no advantage, and nothing builds.** Q2R and all 64 conserving rules score at chance under erasure.
+2. **Under the Ising sink, Q2R is the best rule found** when tested directly (0.656 against a random maximum of 0.274). But only 6 of the 64 conserving rules build at all: conservation is necessary there, not sufficient.
+3. **Blind evolution didn't rediscover the energy.** No run ended on a conserving rule, so the significance test set in advance **fails**. The one evolved rule with high fitness under bath A (0.575) conserves nothing; it appears to freeze in the order the bath creates, a kinetic trap that holds.
+4. **So run 4's arm 2a conclusion is withdrawn as stated.** "Selecting for building picks out energy" held only because the bath was defined by that energy. What survives is narrower: a conserved quantity helps a world build lasting structure **when its environment removes that same quantity**. An environment that removes only information (erasure) built nothing in this family.
+
+**Reading (an interpretation, kept separate from the results):** energy mattered here only as the quantity a world *shares* with its environment. That fits thermodynamics, where energy is defined by what can be exchanged as work and heat, and it fits the relational view the author is drawn to: energy as a relation between a system and what it's coupled to, not a property of the system alone.
+
+**Limits:**
+- A 48×48 grid and 8,000 steps.
+- Evolution was small (population 32, 20 generations), so it may simply be underpowered on a rugged landscape.
+- The evolved winners' rule sets weren't printed (a script flaw), so the bath-A trap rule can't be inspected without rerunning.
+- One seed per evaluation.
