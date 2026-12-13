@@ -50,3 +50,63 @@ python3 -I probe2.py <this directory>   # uniform random start, 8000 steps; blob
 - The window-variance measure doesn't see small moving objects, such as Critters' gliders.
 - The relaxation times are coarse (100-step resolution, one seed) and aren't a scaling measurement.
 - Calling the count of ones "energy" is a label that was put in, not something that emerged. See #17 for how to test for an energy *role*.
+
+---
+
+## Run 1: does persistence need a conserved quantity? (`ensemble.py`)
+
+The author's working hypothesis (2026-12-12; still being developed, not settled): *energy is the conserved quantity that information-preserving local dynamics need in order to keep any structure.*
+
+**Design:**
+- 100 reversible block rules from four pools (25 each): any permutation of the 16 states; random count-conserving; random conserving two diagonal counts; and count-conserving with one swap that breaks conservation.
+- A solver finds each rule's conserved quantities within a restricted class: sublattice-weighted counts. The analysis groups rules by the solver's result, not by pool.
+- The start has the left half dense (0.40) and the right half sparse (0.10), like two bodies at different temperatures in contact.
+- *Persistence* is the fraction of the initial left–right contrast remaining.
+- Every rule was re-checked for exact reversibility.
+
+**Results (128×128 grid):**
+
+| Solver result | Rules | Contrast kept at step 300 | Density at step 2000 (start 0.25) |
+|---|---|---|---|
+| no conserved quantity | 50 | max 0.068 | 0.50: the start is forgotten |
+| conserved quantity found | 50 | 46 of 50 above 0.068 | 0.250: kept |
+
+- **Necessary, in this class:** no rule without a conserved quantity kept the contrast (at most 0.07 at step 300, at most 0.05 at step 2000).
+- **Not sufficient:** 4 conserving rules mixed their conserved density within 300 steps, and most conserving rules had evened out by step 2000. A conserved density equalises; it just does so slowly. That's the analogue of two bodies reaching the same temperature.
+- **Graded:** the near-count rules (conserving except for one swapped state) held contrast for a while (up to 0.89 at step 50) and lost it by step 300.
+- **Trivial persistence:** five rules that leave 10–13 of the 16 block states unchanged kept over 90% of the contrast after 2000 steps, by barely moving. To exclude from any claim about structure.
+- **What equilibrium remembers:** with a conserved quantity, the long-run state remembers that quantity and nothing else. Without one, it remembers nothing.
+
+**Limits:**
+- Only one class of conserved quantities was searched (linear, sublattice-weighted); "none found" means none in this class.
+- One seed per rule.
+- No test yet of Boltzmann-like window statistics.
+
+## RE's definitions, translated to the grid
+
+The column **status** says whether a translation is clean, whether it needs something **new** (an extension), or whether the grid **conflicts** with RE's text (a possible change).
+
+| RE (established text) | On the grid | Status |
+|---|---|---|
+| Ψₜ, the memory state (A1) | the full grid configuration | clean |
+| A1's inputs ΔEₜ and Rₜ | a closed grid has no energy input; the rule alone moves Ψ | **conflict:** in a closed grid, energy is a conserved quantity of the rule, not an input. Fits the working hypothesis, and would change A1 |
+| Φ = Π(Ψ), many-to-one (A2) | a coarse-graining (window counts, left/right density) | clean; Π is a choice, as RE already says |
+| Information (Definition 11): distinctions present in both Ψₜ and Ψₜ₊₁; Ch 1: "a distinction that, by persisting, constrains what can happen next" | persistence of coarse features (the contrast measure) | **doesn't fit cleanly.** A reversible rule preserves all information in the sense of *distinguishability*, yet most distinctions don't survive *as themselves*. The grid separates two things RE treats as one; RE's wording suggests the second |
+| Reusability R = (U/C)·(1/H) (Definition 2); Ch 1: "persistence … is measured by R(Φ)" | H, internal entropy: the log of the number of microstates compatible with the pattern, i.e. the fibre Π⁻¹(Φ) in its region | **H: clean.** The grid gives H the definition #11 asked for |
+| | U, utility: the grid has no goals | **doesn't fit.** Nearest RE reading: how much the pattern constrains what happens next (Ch 1), i.e. information Φₜ carries about Φₜ₊τ. A choice, to be agreed |
+| | C, cost of creation and maintenance | **partial.** Creation: the amount of conserved quantity bound in the pattern (working hypothesis). Maintenance: zero in a closed grid; needs a driven system |
+| Duplication (A4): R > ρ_c gives copies that inherit Ψ | a pattern that copies itself | **not observed** in these rules. RE's own reuse is *copying*, so plain recurrence of a motif isn't RE's notion. Reversible self-reproduction exists in the literature (Morita and Imai 1996), so it can be sought |
+| Irreversibility index K = E_break/E_form = exp(ΔS/k_B) (Definition 5); Theorem 1: emergence gives K > 1, a ratchet | microdynamics exactly reversible; coarse ordered patterns dissolve and never form from a uniform start (probe 1) | **conflict.** In a closed reversible system the coarse ratchet runs the other way. Theorem 1 can hold only in an open system that exports entropy (#17, idea 5), which bears on #2's flag on Theorem 1's sign |
+| Matter (Definition 7): dΦ/dΨ → 0 and R ≫ 1 | near-frozen rules keep all structure by barely moving | **clean** for dΦ/dΨ → 0; R ≫ 1 not measurable yet |
+| Time (Definition 10): t ∝ Σ ΔΨ, over steps where Ψ changes | frozen regions don't advance; time runs where the configuration changes | clean |
+
+**New (extensions, not in RE's text):**
+- the working hypothesis about energy;
+- the finding that conservation is necessary but not sufficient for persistence, in the tested class;
+- "approximate conservation buys proportional persistence";
+- locality, with exactly parallel block updates.
+
+**Possible changes to RE's text, for the author:**
+- Theorem 1 holds only for open systems.
+- Definition 11 must choose between distinguishability and persisting distinctions.
+- A1's energy input becomes a conserved quantity of the dynamics.
