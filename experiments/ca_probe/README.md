@@ -147,3 +147,62 @@ The column **status** says whether a translation is clean, whether it needs some
 - **A4 and reuse:** still nothing copies. Count-conserving rules are ideal gases. With no attraction between ones, nothing can clump.
 
 **New idea from this run, an extension for the author to weigh:** a conserved *count* is enough to **keep** structure (run 1), but not to **build** it. Building, for instance phase separation into domains, needs a conserved quantity that depends on the *arrangement* of the bits, an interaction energy. The Q2R reversible automaton conserves an Ising energy of that kind and forms domains with no noise at all (Vichniac 1984; Pomeau 1984). So the working hypothesis may need two parts: *conservation keeps; interaction builds.*
+
+---
+
+## Run 3: a conserved interaction energy (`q2r.py`, `q2r_open.py`)
+
+**The model.** Q2R (Vichniac 1984; Pomeau 1984): Ising spins on a square torus, with the two checkerboard sublattices updated in turn. A spin flips only when exactly two of its four neighbours are up, so the Ising energy, which depends on the *arrangement* of the bits, is conserved exactly. Each half-step is its own inverse.
+
+**Controls:** reversible after 300 steps; energy drift exactly 0.
+
+**Closed grids (`q2r.py`, 128×128, 4,000 steps).** This reproduces the known microcanonical Ising transition, with critical energy about −0.707 per bond:
+
+| Start | Energy per bond (conserved) | Order, start → end |
+|---|---|---|
+| random | −0.005 | 0.05 → 0.05 |
+| all up, 5% flipped | −0.802 (below critical) | 0.90 → 0.88 |
+| all up, 12% flipped | −0.571 (above critical) | 0.76 → 0.31 |
+| all up, 20% flipped | −0.348 | 0.59 → 0.13 |
+
+The conserved interaction energy plays the role of a temperature: order survives only below the critical energy.
+
+**A failed bath, kept in the record.** A zero-temperature majority-vote edge froze within a few steps and stopped removing energy, so the bulk never cooled (energy about 0 over 20,000 steps). A frozen edge isn't a cold bath.
+
+**A working bath (`q2r_open.py`, 64×64).** Columns 0–3 follow Glauber dynamics at temperature T, with random numbers at the edge only. The bulk stays Q2R. Start is random, at infinite temperature.
+
+| Step | T = 1.0: energy (bulk) | T = 1.0: order near / far | T = 1.5: energy (bulk) | T = 1.5: order near / far |
+|---|---|---|---|---|
+| 0 | −0.018 | 0.12 / 0.09 | −0.018 | 0.12 / 0.09 |
+| 10,000 | −0.480 | 0.30 / 0.34 | −0.586 | **0.57 / 0.37** |
+| 30,000 | −0.600 | 0.55 / 0.48 | −0.713 | 0.66 / 0.64 |
+| 60,000 | −0.675 | 0.61 / 0.70 | −0.765 | 0.85 / 0.87 |
+| bath off, +20,000 | −0.680 | 0.75 / 0.48 (mixed) | −0.765 | **0.83 / 0.77 (kept)** |
+
+**Closed reference,** same start, 60,000 steps: energy −0.015, order 0.12 / 0.07.
+
+**What this shows:**
+1. **Interaction plus export builds structure.** Domains form only when energy leaves through the edge. The never-cooled reference stays disordered. With T = 1.5, order appears first near the edge, where energy leaves.
+2. **Once enough energy has gone, the structure locks in.** Below the critical energy, the closed system keeps its order with no upkeep (T = 1.5: −0.765, order 0.83/0.77 after the bath was switched off). The conserved energy can't come back, so the order is stable for free. The T = 1.0 run stopped just above the critical energy (−0.680) and its order was mixed after the bath was switched off.
+3. **Theorem 1 holds here, under conditions.** Forming domains *released* energy; breaking them needs energy *added* back to cross the critical energy. That's Theorem 1's "harder to break than to form", and it needs (a) an interaction energy, (b) an open phase in which energy is exported, and (c) closure afterwards.
+4. **Two kinds of stability are now both on record** (#17, idea 2):
+   - *paid* (run 2's gradient, which exists only under flow);
+   - *free* (run 3's domains after cooling, which persist while the system is closed).
+5. A side observation: the colder bath (T = 1.0) cooled the bulk *less* than T = 1.5. A very cold edge itself slows down and conducts energy out poorly.
+
+**Limits:**
+- One seed per bath temperature.
+- 64×64 grid.
+- The T = 1.0 run ended near the critical energy, so its lock-in is unclear.
+- Domains don't copy themselves, so RE's reuse (A4) is still not observed.
+
+## Summary of the three runs, against the working hypothesis
+
+| Ingredient | What it does | Run |
+|---|---|---|
+| no conserved quantity | nothing persists | 1 |
+| conserved count | keeps structure for a while, builds none; under flow, a gradient that needs upkeep | 1, 2 |
+| conserved interaction energy plus export | **builds** structure (domains) | 3 |
+| … then closure, below the critical energy | structure **locks in**, free of upkeep | 3 |
+
+**Working hypothesis, refined (an extension, for the author):** conservation keeps; interaction builds, provided energy is exported; and what's built locks in once the system is closed below its critical energy.
