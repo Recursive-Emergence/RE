@@ -316,3 +316,37 @@ The family has one rule per set F of neighbour counts that trigger a flip; all a
 - Evolution was small (population 32, 20 generations), so it may simply be underpowered on a rugged landscape.
 - The evolved winners' rule sets weren't printed (a script flaw), so the bath-A trap rule can't be inspected without rerunning.
 - One seed per evaluation.
+
+---
+
+## Run 5: does the environment's quantity decide which worlds hold? (`run5.py`)
+
+**Three candidate energies on Ising spins:**
+- **E1:** all nearest-neighbour bonds.
+- **E2:** horizontal bonds only.
+- **E3:** vertical bonds only.
+
+**Four classes of checkerboard rules, 30 each:** C1 conserves E1 only, C2 conserves E2, C3 conserves E3, and C0 conserves none.
+
+**Three Glauber edges,** columns 0–3 at T = 1.5, each removing one energy. **Score (HELD):** minus the edge's own energy per bond, far from the edge, after 8,000 steps with the edge on and 2,000 closed.
+
+**Pre-set test:** each edge's top class is its own class, and a label-shuffle p < 0.01.
+
+| Edge \ class | C1 (E1) | C2 (E2) | C3 (E3) | C0 (none) |
+|---|---|---|---|---|
+| E1 | +0.175 | **+0.190** | +0.006 | −0.002 |
+| E2 | +0.239 | **+0.395** | +0.022 | −0.004 |
+| E3 | +0.009 | +0.004 | +0.003 | +0.002 |
+
+Diagonal statistic D = +0.113, permutation p = 0.0001, but the top classes are C2, C2 and C1. **The pre-set test FAILED.**
+
+**Control flaw:** classifying rules by a single-flip criterion mislabelled 1 of 120. A C0 rule, F = {0,1,2,3,6,12,13,14,15}, conserves E3 collectively. The single-flip test is sufficient for conservation, not necessary. **Reproducibility flaw:** the batch seeds used Python's string hash, which changes between runs.
+
+**Diagnosis, recorded before the follow-up:**
+- A rule conserving E3 moves vertical-bond energy only *along its own column*: flipping a spin whose N and S neighbours differ swaps which of its two vertical bonds agrees. So each column's E3 is separately conserved and can never reach an edge at fixed columns. The E3 edge could cool nothing.
+- E2 travels along rows straight to the edge, which is why E2/C2 is the strongest cell.
+- Classes that conserve a quantity *overlapping* the edge's (C1 under the E2 edge, C2 under the E1 edge) hold part of it. C0 holds nothing anywhere, as in run 1.
+
+**Mechanism proposed post hoc:** a world holds what its environment removes only if it **conserves** that quantity **and can carry it** to where the environment is.
+
+**Follow-up (run 5b), prediction fixed before running:** with a *frame* edge (columns 0–3 and rows 0–3), every quantity can reach the sink, so each edge's top class should be its own, with p < 0.01. Rotating the edge instead would add nothing, since by symmetry it only swaps E2 and E3.
