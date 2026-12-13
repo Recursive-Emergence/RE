@@ -396,3 +396,51 @@ Diagonal statistic D = +0.228, permutation p = 0.0001, and each edge's top class
 | "Energy is relational" | interpretation, not a hypothesis |
 
 **Rule from here:** before any run, write down the result that would count against the hypothesis. A claim with no such result is labelled an interpretation and isn't run as a test.
+
+---
+
+## Run 6: coupled worlds not designed to match (`run6.py`, pre-registered in 7674259)
+
+**Setup:**
+- One closed, reversible 64×64 world with no bath: a 12-column **system** and a 52-column **environment**, each with an independently drawn checkerboard rule.
+- **Start:** the system random; the environment almost cold (3% ones).
+- **Blind selection** of rule pairs for system order at step 8,000.
+- **Verdict rule fixed in advance:** SUPPORT only if at least 2 of 3 evolved winners share a conserved quantity (numeric check plus scale test), with binomial p < 0.01 under the null.
+
+**Amendment made before any selection run:** an environment of exactly all zeros is impenetrable under Q2R. A border spin has at most one up neighbour and a flip needs two, so no energy can enter (environment energy stayed at −1.000 for 40,000 steps), and the positive control failed (0.066). A sink needs fluctuations.
+
+| | Result |
+|---|---|
+| Positive control, Q2R \| Q2R (shared Ising energy) | **0.617** |
+| 100 random pairs (median / 95th pct / max) | 0.098 / 0.141 / 0.203 |
+| Evolved winners, 3 runs | 0.203, 0.180, 0.180 |
+| Winners sharing a conserved quantity | **0 of 3** (none conserves anything; z = 0 on E1, E2, E3 and M) |
+| Null, 2,000 random-fitness evolutions: P(shared) | 0.0000 |
+
+**PRE-REGISTERED VERDICT: AGAINST.**
+
+**What this shows:**
+- A shared conserved quantity, where present, works far better (0.617 against at most 0.20).
+- Blind selection over coupled worlds doesn't reach it at this search size (about 1,500 evaluations per run). The evolved winners do no better than the best random pair.
+- *A likely reason, an interpretation:* sharing a conserved quantity is all-or-nothing across both rules. A pair that's nearly matched gets no partial credit when the other side doesn't conserve, so there's no gradient for selection to climb.
+
+**Limit:** the search is small. A much larger search could still find shared pairs. That would be a different claim ("findable with enough search"), not the one tested here.
+
+---
+
+## Closing summary of the probe (runs 1–6)
+
+**The original question, fixed:** *does energy emerge from information?* **In these toy worlds: no evidence that it does.**
+- **Within a world:** not observed (run 4, arm 1), and nearly excluded in principle, since a rule fixes what it conserves.
+- **By blind selection:** not found, neither with designed baths once the confound was removed (run 4, arm 2b) nor between coupled worlds not designed to match (run 6, pre-registered verdict AGAINST).
+
+**What is supported, and already known in physics:**
+- no conservation, no lasting structure;
+- building needs an interaction energy and export to a matched sink;
+- what's built locks in after closure;
+- what a world holds tracks the overlap between what it conserves and what its environment exchanges.
+
+**Lasting outputs:**
+- a calibrated conservation detector;
+- a set of controls that caught six of our own errors: the seeded-blob artefact, frozen and blinking rules, the energy-defined bath, the single-flip misclassification, unreproducible seeds, and the impenetrable zero environment;
+- four inputs for RE's text, on Theorem 1, A5, Definition 11 and A1 (#17).
